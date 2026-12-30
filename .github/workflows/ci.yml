@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [master, "cursor/**"]
+  pull_request:
+    branches: [master]
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: nfse
+          POSTGRES_PASSWORD: nfse
+          POSTGRES_DB: nfse_conference
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U nfse -d nfse_conference"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql+psycopg2://nfse:nfse@localhost:5432/nfse_conference
+      AI_GATEWAY_MODE: simulated
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Init schema
+        run: psql "$DATABASE_URL" -f scripts/init_db.sql
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Ruff
+        run: ruff check app tests evals
+
+      - name: Pytest
+        run: pytest -q
+
+      - name: Eval gate (50 notas)
+        run: python evals/run_eval.py
+
+      - name: Generate case deliverables (PDF + DOCX)
+        run: |
+          pip install python-docx
+          python scripts/generate_case_pdf.py
+          python scripts/generate_case_docx.py
+          python - <<'PY'
+          from pypdf import PdfReader
+          n = len(PdfReader('docs/CASE-SABESP-CONFERENCIA-NFSE.pdf').pages)
+          assert n <= 3, f'PDF tem {n} páginas'
+          print('PDF pages:', n)
+          PY
+
+      - name: Docker build
+        run: docker build -t sabesp-nfse:test .

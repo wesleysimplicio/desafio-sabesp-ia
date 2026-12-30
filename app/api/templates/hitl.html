@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <title>HITL — Aprovação Humana</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem; }
+    .item { border: 1px solid #d9e2ec; padding: 1rem; margin-bottom: 1rem; border-radius: 8px; }
+    .error { color: #c81e1e; }
+    .success { color: #0f7b4d; }
+  </style>
+</head>
+<body>
+  <h1>Aprovação Humana (HITL)</h1>
+  <p><a href="/">Dashboard</a></p>
+  {% if error %}<p class="error">{{ error }}</p>{% endif %}
+  {% if success %}<p class="success">Decisão registrada. ERP gravado: {{ success.erp_written }}</p>{% endif %}
+
+  {% for item in items %}
+  <div class="item">
+    <p><strong>Item</strong> {{ item.id }} | Run {{ item.run_id }}</p>
+    <p>Custo: R$ {{ item.execution_cost_brl }} | Modelo: {{ item.routed_model }} | Confiança: {{ item.confidence }}</p>
+    <pre>{{ item.input_payload }}</pre>
+    <form method="post" action="/hitl/{{ item.id }}/decidir">
+      <input type="hidden" name="role" value="aprovador" />
+      <input type="hidden" name="decided_by" value="supervisor.hitl" />
+      <label>Notas:</label>
+      <input name="notes" size="60" />
+      <button name="decision" value="approved" type="submit">Aprovar e gravar ERP</button>
+      <button name="decision" value="rejected" type="submit">Rejeitar</button>
+    </form>
+  </div>
+  {% else %}
+  <p>Nenhum item pendente na fila.</p>
+  {% endfor %}
+</body>
+</html>
