@@ -1,0 +1,6 @@
+[lint]
+ignore = ["BLE001"]
+
+[lint.per-file-ignores]
+"evals/*" = ["EXE001"]
+"scripts/*" = ["EXE001", "ISC004", "F841", "I001"]

@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <title>Resultado conferência</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem; }
+    .card { border: 1px solid #ccc; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; }
+    .critical { color: #c81e1e; }
+  </style>
+</head>
+<body>
+  <h1>Resultado do pipeline</h1>
+  <p><a href="/">← Voltar</a> | <a href="/hitl">Fila HITL</a></p>
+  <div class="card">
+    <p>Run ID: <code>{{ result.run_id }}</code></p>
+    <p>Status: <strong>{{ result.status }}</strong> | Conforme: {{ result.conforme }}</p>
+    <p>Modelo roteado: {{ result.routed_model }} | Custo execução: R$ {{ '%.4f'|format(result.execution_cost_brl) }}</p>
+    <p>Confiança: {{ '%.0f'|format(result.confidence * 100) }}%</p>
+    {% if result.blocked_reason %}<p class="critical">Bloqueio: {{ result.blocked_reason }}</p>{% endif %}
+    <p>{{ result.crew_summary }}</p>
+  </div>
+  <h2>Divergências</h2>
+  <ul>
+    {% for d in result.divergences %}
+    <li class="{{ d.severity }}">{{ d.field }}: {{ d.message }} (esperado {{ d.expected }}, encontrado {{ d.found }})</li>
+    {% else %}
+    <li>Nenhuma divergência estruturada.</li>
+    {% endfor %}
+  </ul>
+  {% if result.conforme and not result.blocked_reason %}
+  <p><strong>Próximo passo:</strong> aprovação humana obrigatória antes de gravar no ERP.</p>
+  {% endif %}
+</body>
+</html>

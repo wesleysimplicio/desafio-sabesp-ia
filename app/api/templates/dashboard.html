@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <title>NFSe Conference — Sabesp Vybrant</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 2rem; color: #102a43; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .card { border: 1px solid #d9e2ec; border-radius: 8px; padding: 1rem; background: #f8fafc; }
+    .ok { color: #0f7b4d; }
+    .warn { color: #b78103; }
+    button, select { padding: 0.5rem 0.8rem; }
+    a.button { display: inline-block; padding: 0.5rem 0.8rem; background: #243b53; color: white; text-decoration: none; border-radius: 6px; }
+  </style>
+</head>
+<body>
+  <h1>Conferência NFSe — Operação Analista</h1>
+  <p>Stack: LangGraph + CrewAI + RAG pgvector + Langfuse (opcional) + HITL obrigatório.</p>
+  <div class="grid">
+    <span class="card">
+      <h2>Custo por entrega aprovada</h2>
+      <p><strong>R$ {{ '%.4f'|format(metrics.cost_per_approved_brl) }}</strong> / teto R$ {{ metrics.cap_per_note_brl }}</p>
+      <p>Custo mês: R$ {{ metrics.total_cost_month_brl }} / R$ {{ metrics.cap_monthly_brl }}</p>
+      <p>Execuções: {{ metrics.executions_month }} | Aprovadas: {{ metrics.approved_month }}</p>
+    </span>
+    <span class="card">
+      <h2>Fila HITL</h2>
+      <p>Pendentes: <strong>{{ metrics.hitl.pending }}</strong></p>
+      <p>Aprovadas: {{ metrics.hitl.approved }} | Rejeitadas: {{ metrics.hitl.rejected }}</p>
+      <p><a class="button" href="/hitl">Abrir fila de aprovação</a></p>
+    </span>
+  </div>
+
+  <h2>Testar NFSe agora</h2>
+  <form method="post" action="/conferir">
+    <label>Caso pronto:</label>
+    <select name="sample_key">
+      <option value="">-- custom --</option>
+      {% for key in samples %}
+      <option value="{{ key }}">{{ key }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit">Executar pipeline</button>
+  </form>
+
+  <h2>Traces recentes (local / Langfuse)</h2>
+  <ul>
+    {% for t in metrics.recent_traces %}
+    <li>{{ t.created_at }} — {{ t.span_name }} — {{ t.model }} — R$ {{ t.cost_brl }}</li>
+    {% else %}
+    <li>Nenhum trace ainda.</li>
+    {% endfor %}
+  </ul>
+</body>
+</html>

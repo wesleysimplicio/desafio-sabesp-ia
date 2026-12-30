@@ -1,0 +1,25 @@
+{
+  "name": "Sabesp NFSe Conference Pipeline",
+  "description": "Fluxo visual alinhado ao LangGraph: ingestão PII → RAG pgvector → CrewAI → Gateway → HITL",
+  "data": {
+    "nodes": [
+      {"id": "start", "type": "Start", "data": {"label": "NFSe Input"}},
+      {"id": "pii", "type": "Processing", "data": {"label": "Mascaramento PII"}},
+      {"id": "rag", "type": "Processing", "data": {"label": "RAG PostgreSQL pgvector"}},
+      {"id": "rules", "type": "Processing", "data": {"label": "Conferência Determinística"}},
+      {"id": "crew", "type": "Agent", "data": {"label": "CrewAI: Extração | Auditoria | PC"}},
+      {"id": "gateway", "type": "Processing", "data": {"label": "AI Gateway roteamento custo"}},
+      {"id": "hitl", "type": "Human", "data": {"label": "Aprovação Humana HITL"}},
+      {"id": "erp", "type": "Output", "data": {"label": "ERP Mock gravação auditada"}}
+    ],
+    "edges": [
+      {"source": "start", "target": "pii"},
+      {"source": "pii", "target": "rag"},
+      {"source": "rag", "target": "rules"},
+      {"source": "rules", "target": "crew"},
+      {"source": "crew", "target": "gateway"},
+      {"source": "gateway", "target": "hitl"},
+      {"source": "hitl", "target": "erp"}
+    ]
+  }
+}
